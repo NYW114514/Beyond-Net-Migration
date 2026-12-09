@@ -1,0 +1,28 @@
+name: Check Dash app
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-web-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt -r requirements-web.txt
+      - run: python -m pytest -q
+      - name: Check production configuration and HTTP startup
+        run: |
+          gunicorn --check-config --config gunicorn.conf.py app:server
+          gunicorn --config gunicorn.conf.py app:server > /tmp/migration-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          python smoke_web.py http://127.0.0.1:10000

@@ -1,0 +1,38 @@
+{
+  "release": "2022–2023",
+  "scope": "US domestic county-to-county migration; matched tax returns",
+  "raw_inflow_rows": 90048,
+  "raw_outflow_rows": 90358,
+  "source_counties": 3143,
+  "eligible_counties": 3087,
+  "excluded_counties": 56,
+  "named_domestic_flows": 53614,
+  "opposite_sign_counties": 545,
+  "opposite_sign_share": 0.17654680919987042,
+  "inflow_outflow_mirror_equal": true,
+  "max_decomposition_error_usd": 9.5367431640625e-07,
+  "suppressed_raw_inflow_cells": {
+    "n1": 5818,
+    "n2": 5818,
+    "agi": 5818
+  },
+  "suppressed_raw_outflow_cells": {
+    "n1": 6098,
+    "n2": 6098,
+    "agi": 6098
+  },
+  "sources": {
+    "inflow": {
+      "url": "https://www.irs.gov/pub/irs-soi/countyinflow2223.csv",
+      "sha256": "813ba2ef550c6a598a5121ccf98edcc79f61f1af69eb495bf44cd830b1586745"
+    },
+    "outflow": {
+      "url": "https://www.irs.gov/pub/irs-soi/countyoutflow2223.csv",
+      "sha256": "364dba518f0db092515ccde03dda987815f6e54bcc8859640001e9185d4c106e"
+    }
+  },
+  "in_returns_min_remainder": 20.0,
+  "in_people_min_remainder": 25.0,
+  "out_returns_min_remainder": 20.0,
+  "out_people_min_remainder": 29.0
+}

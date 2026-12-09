@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+build/
+/dist/
+/research_screening/
+.env
+.env.*
+!.env.example

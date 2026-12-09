@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: beyond-net-migration
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: gunicorn --config gunicorn.conf.py app:server
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"

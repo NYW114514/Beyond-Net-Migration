@@ -1,0 +1,47 @@
+{
+  "mobile": {
+    "charts": [
+      {
+        "height": 445,
+        "id": "national-scatter",
+        "overflowingLabels": 0
+      },
+      {
+        "height": 420,
+        "id": "flow-sankey",
+        "overflowingLabels": 0
+      },
+      {
+        "height": 235,
+        "id": "income-comparison",
+        "overflowingLabels": 0
+      },
+      {
+        "height": 390,
+        "id": "decomposition-waterfall",
+        "overflowingLabels": 0
+      },
+      {
+        "height": 390,
+        "id": "connection-bars",
+        "overflowingLabels": 0
+      }
+    ],
+    "documentWidth": 375,
+    "viewportWidth": 375
+  },
+  "desktopViewportTested": {
+    "width": 1440,
+    "height": 1000
+  },
+  "verifiedInteractions": [
+    "county case buttons",
+    "national scatter point selection",
+    "state and pattern filters",
+    "linear and signed-log scale",
+    "flow direction and count units",
+    "top 5 and top 12 flows",
+    "county ZIP download"
+  ],
+  "consoleErrors": []
+}
