@@ -6,11 +6,15 @@ An interactive **Plotly Dash** dashboard exploring US county-to-county migration
 
 ### Online version for the instructor (Mac or Windows)
 
+**Dashboard:** https://beyond-net-migration.onrender.com
+
+**Downloads:** [source and Windows portable edition](https://github.com/NYW114514/Beyond-Net-Migration/releases/tag/v1.0.0).
+
 This is a **Plotly Dash** app. Render can host its Flask/WSGI server directly; Streamlit Community Cloud runs `streamlit run` and is not the deployment target for this project.
 
 [Deploy this repository to Render](https://render.com/deploy?repo=https://github.com/NYW114514/Beyond-Net-Migration)
 
-In Render, choose **New > Blueprint**, connect `NYW114514/Beyond-Net-Migration`, and use the included `render.yaml`. Review that the service plan is **Free**. After deployment, copy the actual Render URL into the assignment submission. The Blueprint specifies:
+For a fresh deployment, in Render choose **New > Blueprint**, connect `NYW114514/Beyond-Net-Migration`, and use the included `render.yaml`. Review that the service plan is **Free**. The Blueprint specifies:
 
 - Python: 3.13, from `.python-version`.
 - Build: `pip install -r requirements-web.txt`.
