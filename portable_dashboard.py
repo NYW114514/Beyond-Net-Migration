@@ -65,7 +65,7 @@ def existing_app(url):
     try:
         with urllib.request.urlopen(url + "/health", timeout=.5) as response:
             health = json.load(response)
-            return health.get("app") == "beyond-net-migration" and health.get("app_version") == "2.0.1"
+            return health.get("app") == "beyond-net-migration" and health.get("app_version") == "2.0.2"
     except (OSError, ValueError):
         return False
 

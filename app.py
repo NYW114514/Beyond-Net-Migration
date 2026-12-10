@@ -259,7 +259,7 @@ def export_comparison(_, state, pattern, minimum):
 
 @server.get("/health")
 def health():
-    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows), "research_version": "national-v2", "app_version": "2.0.1"}
+    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows), "research_version": "national-v2", "app_version": "2.0.2"}
 
 
 if __name__ == "__main__":

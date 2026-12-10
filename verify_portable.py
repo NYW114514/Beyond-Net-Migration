@@ -74,7 +74,7 @@ def main():
                 raise RuntimeError("Portable server did not become ready.")
             assert health["eligible_counties"] == 3087
             assert health["research_version"] == "national-v2"
-            assert health["app_version"] == "2.0.1"
+            assert health["app_version"] == "2.0.2"
             with urllib.request.urlopen(base, timeout=10) as response:
                 assert response.status == 200
             dependencies = request_json(base + "/_dash-dependencies")
