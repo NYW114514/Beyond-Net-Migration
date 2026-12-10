@@ -73,9 +73,16 @@ def main():
             else:
                 raise RuntimeError("Portable server did not become ready.")
             assert health["eligible_counties"] == 3087
+            assert health["research_version"] == "national-v2"
             with urllib.request.urlopen(base, timeout=10) as response:
                 assert response.status == 200
             dependencies = request_json(base + "/_dash-dependencies")
+            research = invoke(base, dependencies, "analysis-scope.children", [
+                {"id": "state-filter", "property": "value", "value": "ALL"},
+                {"id": "min-returns", "property": "value", "value": 0}])
+            assert "82.1%" in research["agreement-finding"]["children"]
+            assert "42.4%" in research["imbalance-finding"]["children"]
+            assert "64.0%" in research["diagnostic-finding"]["children"]
             profile = invoke(base, dependencies, "county-title.children", [
                 {"id": "county-select", "property": "value", "value": "06085"}])
             assert profile["county-title"]["children"] == "Santa Clara County, CA"
@@ -97,7 +104,7 @@ def main():
     report = {"status": "passed", "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
         "relocated_directory": str(stage), "python_and_conda_removed_from_child_path": True,
         "external_http_proxy_blocked_in_child": True, "frozen_self_test": test,
-        "real_http_checks": ["home page", "health", "county selection callback", "flow unit/direction callback", "county ZIP download"],
+        "real_http_checks": ["home page", "national-v2 health", "three national research modules", "county selection callback", "flow unit/direction callback", "county ZIP download"],
         "duration_seconds": round(time.monotonic() - started, 2)}
     (ROOT / "dist" / "portable_verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))

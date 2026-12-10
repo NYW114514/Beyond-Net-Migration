@@ -6,6 +6,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from migration_data import MigrationData, PATTERNS
+from research_metrics import DIAGNOSTICS, diagnostic_summary, imbalance_summary
 
 INK = "#182b43"
 MUTED = "#65758a"
@@ -105,6 +106,49 @@ def national_scatter(frame: pd.DataFrame, selected: str, scale: str = "log") -> 
     else:
         fig.update_yaxes(**currency_ticks(frame.net_agi_usd.to_list()))
         fig.update_xaxes(tickformat="~s")
+    return fig
+
+
+def imbalance_bars(frame: pd.DataFrame) -> go.Figure:
+    if frame.empty:
+        return empty("No eligible counties in this analysis scope.", 345)
+    groups = imbalance_summary(frame)
+    values = groups.opposite_share_all_counties_in_band.fillna(0).to_numpy() * 100
+    labels = [f"{r.band}<br>n = {r.counties:,}" for r in groups.itertuples()]
+    fig = go.Figure(go.Bar(
+        y=labels, x=values, orientation="h", width=.58,
+        marker_color=[GOLD if n else "#dfe5ed" for n in groups.counties],
+        text=[f"{v:.1f}%" if n else "No counties" for v, n in zip(values, groups.counties)],
+        textposition="outside", cliponaxis=False,
+        customdata=groups[["band", "counties", "opposite_sign", "same_sign", "zero_balance"]].to_numpy(),
+        hovertemplate="<b>Relative people balance: %{customdata[0]}</b><br>Opposite signs: %{customdata[2]:,} / %{customdata[1]:,} counties (%{x:.1f}%)<br>Same signs: %{customdata[3]:,}<br>Zero balance: %{customdata[4]:,}<extra></extra>",
+    ))
+    base(fig, 345, showlegend=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False, tickfont_size=12)
+    fig.update_xaxes(title_text="Opposite-sign counties within each band (%)",
+                     range=[0, max(60, float(max(values)) * 1.2)], ticksuffix="%")
+    fig.update_layout(margin={"l": 100, "r": 55, "t": 20, "b": 55})
+    return fig
+
+
+def diagnostic_bars(frame: pd.DataFrame) -> go.Figure:
+    if not frame.opposite_signs.any():
+        return empty("No opposite-sign counties in this analysis scope.<br>The three diagnostic groups are empty.", 295)
+    groups = diagnostic_summary(frame)
+    values = groups.share_of_opposite_sign_counties.to_numpy() * 100
+    fig = go.Figure(go.Bar(
+        y=[DIAGNOSTICS[key]["short"] for key in groups.diagnostic], x=values,
+        orientation="h", width=.55,
+        marker_color=[DIAGNOSTICS[key]["color"] for key in groups.diagnostic],
+        text=[f"{n:,} · {v:.1f}%" for n, v in zip(groups.counties, values)],
+        textposition="outside", cliponaxis=False,
+        customdata=[[DIAGNOSTICS[r.diagnostic]["title"], r.counties, int(groups.counties.sum())] for r in groups.itertuples()],
+        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]:,} / %{customdata[2]:,} opposite-sign counties<br>Share: %{x:.1f}%<extra></extra>",
+    ))
+    base(fig, 295, showlegend=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False, tickfont_size=12)
+    fig.update_xaxes(title_text="Share of opposite-sign counties (%)", range=[0, 118], tickvals=[0, 25, 50, 75, 100], ticksuffix="%")
+    fig.update_layout(margin={"l": 148, "r": 40, "t": 20, "b": 55})
     return fig
 
 

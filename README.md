@@ -1,6 +1,6 @@
 # Beyond Net Migration
 
-An interactive **Plotly Dash** dashboard exploring US county-to-county migration and the reported income of incoming and outgoing groups. The fixed IRS SOI 2022–2023 release is included, so normal use needs no API key, data download, or internet connection.
+An interactive **Plotly Dash** dashboard studying the relationship between county-level net migration and migration-related reported AGI balances. The study uses county aggregates throughout: national agreement, the boundary of that agreement, and the statistical structure of exceptions. The fixed IRS SOI 2022–2023 release is included, so local use needs no API key, data download, or internet connection.
 
 ## Run
 
@@ -8,7 +8,7 @@ An interactive **Plotly Dash** dashboard exploring US county-to-county migration
 
 **Dashboard:** https://beyond-net-migration.onrender.com
 
-**Downloads:** [source and Windows portable edition](https://github.com/NYW114514/Beyond-Net-Migration/releases/tag/v1.0.0).
+**Downloads:** [source and Windows portable edition](https://github.com/NYW114514/Beyond-Net-Migration/releases/latest).
 
 This is a **Plotly Dash** app. Render can host its Flask/WSGI server directly; Streamlit Community Cloud runs `streamlit run` and is not the deployment target for this project.
 
@@ -54,18 +54,34 @@ Open <http://127.0.0.1:8050>. To use another port, run `app.py --port 8051`.
 
 ## Explore
 
-- Select a county using the searchable selector, a case button, or a point in the national scatterplot. Its KPIs, income comparison, flow diagram, contribution bars and waterfall update together.
-- Filter the national comparison by state, sign pattern and minimum combined tax returns. Switch between signed-log and linear axes. Comparison filters do not change the county profile.
+- Read the data definitions and preparation, then RQ1 agreement, RQ2 relative-balance bands, RQ3 exception diagnostics, county cases and the final findings, in that order.
+- State and minimum combined tax returns filter all three research modules, including their explicit findings and denominators. Reset restores the national analysis.
+- The scatter's pattern and axis controls affect only that plot and its CSV download; selecting opposite-sign points never conditions the RQ2 or RQ3 denominators on that outcome.
+- Select a county using the searchable selector, a case button, or a point in the national scatterplot. Its KPIs, diagnostic explanation, income comparison and waterfall update together. National filters and county selection are independent.
 - Switch the flow diagram between inflow/outflow and people/tax returns, and choose how many named connections to show.
 - Export the selected county as a ZIP containing its summary, named flows and definitions. Export the filtered national comparison as CSV. Plotly hover details retain original values.
 
 ## Research questions
 
-1. Where do the signs of net people covered and the AGI difference disagree?
-2. Which county connections contribute to the selected county's comparison?
-3. How do tax-return count and mean AGI differences combine to produce the total AGI difference?
+**Background:** Migration redistributes people associated with reported income across counties. This project compares the direction of county-level people and AGI balances; it does not estimate changes in an entire county's income or causal economic impacts. Per-return averages and people per return are explanatory aggregate variables, not individual-level research outcomes.
 
-The default Miami-Dade case contrasts with San Francisco, Santa Clara, San Mateo and Alameda. All four Bay Area cases have negative people and AGI balances in this release; the app preserves that result.
+1. **Agreement:** How often do county people and AGI balances have the same direction? **2,534 of 3,087 counties (82.1%) agree; 545 (17.7%) oppose; 8 (0.3%) have a zero people balance.** Percentages are rounded independently.
+2. **Boundary:** How does divergence vary with the relative people balance, `abs(in_people - out_people) / (in_people + out_people)`? **Opposite-sign rates fall from 42.4% in the below-1% band to 0.7% in the at-least-20% band in the full sample.** This is a within-release descriptive association, not validated prediction or causation.
+3. **Structure:** What distinguishes the 545 opposite-sign counties? **349 (64.0%) have matching people/return-count directions but an opposing, larger mean-AGI contribution; 188 (34.5%) have opposing people/return-count directions with AGI agreeing with return counts; 8 (1.5%) have equal return counts.** The three groups must not be given one universal explanation.
+
+| Relative people balance | Counties | Opposite signs | Within-band rate |
+| --- | ---: | ---: | ---: |
+| Below 1% | 314 | 133 | 42.4% |
+| 1% to below 5% | 1,074 | 296 | 27.6% |
+| 5% to below 10% | 857 | 92 | 10.7% |
+| 10% to below 20% | 690 | 23 | 3.3% |
+| At least 20% | 152 | 1 | 0.7% |
+
+The ratio denominator is gross people covered by migration returns, not resident population. Each band includes its zero balances; diagnostics use only opposite-sign counties. Filtering can produce small groups or non-monotonic rates, so the app updates findings instead of reusing the national conclusion.
+
+The four quadrant examples are the counties with the largest combined return counts in their respective patterns: Maricopa, Los Angeles, Broward and Tarrant. This selection rule illustrates high-volume cases, not representative averages. Miami-Dade remains an **extreme exception**: it is the only opposite-sign county among the 152 with a relative people balance of at least 20%. Its detailed flows do not establish a national mechanism. Santa Clara provides an optional local comparison.
+
+`RESEARCH_PLAN.txt` records the Chinese research rationale; `PRESENTATION_SCRIPT.txt` provides an English speaking script with Chinese operation cues. The dashboard contains the source, preparation steps, findings and limitations for a continuous browser-based presentation.
 
 ## Data and interpretation
 
@@ -98,13 +114,16 @@ This averages the two replacement orders. It is a descriptive accounting decompo
 
 ```powershell
 .\.venv\Scripts\python.exe prepare_data.py
+.\.venv\Scripts\python.exe research_audit.py
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
 To explicitly refresh the fixed IRS release from its public source, run `prepare_data.py --download` with network access. Re-run the checks afterward because IRS may revise files.
 
-Tests verify the Miami-Dade benchmark, currency conversion, full-sample decomposition reconciliation, suppression, mirrored records, flow conservation, selected-case behavior, Dash callback responses and exports.
+`research_audit.py` reconstructs the study from raw IRS data and writes `research_summary.json`, `national_pattern_summary.csv`, `people_imbalance_summary.csv` and `opposite_sign_diagnostics.csv` under `data/processed/`. It shares definitions with the app through `research_metrics.py`.
+
+Tests verify national counts, band denominators and boundaries, all three diagnostic structures, zero/empty scopes, filter independence, case selection rules, the Miami-Dade benchmark, currency conversion, full-sample decomposition reconciliation, suppression, mirrored records, flow conservation, Dash callbacks and exports. `/health` identifies this research revision as `national-v2`; the web smoke check also verifies all three national modules over HTTP.
 
 ## Build the portable edition (developer only)
 

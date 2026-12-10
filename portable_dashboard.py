@@ -48,9 +48,15 @@ def self_test(dashboard):
     for scale in ["log", "linear"]:
         figure, _, _, _ = dashboard.update_comparison("ALL", "all", 0, scale, "12086")
         json.dumps(figure.to_plotly_json(), cls=PlotlyJSONEncoder)
+    research = dashboard.national_research("ALL", 0)
+    assert "82.1%" in research[2] and "42.4%" in research[4] and "64.0%" in research[7]
+    for index in [3, 5]:
+        json.dumps(research[index].to_plotly_json(), cls=PlotlyJSONEncoder)
+    assert client.get("/health").json["research_version"] == "national-v2"
     result = {"status": "passed", "frozen": bool(getattr(sys, "frozen", False)),
         "eligible_counties": len(dashboard.DATA.counties), "named_domestic_flows": len(dashboard.DATA.flows),
-        "local_resources_checked": len(resources), "county_profiles_checked": 5}
+        "local_resources_checked": len(resources), "county_profiles_checked": 5,
+        "research_version": "national-v2", "national_research_checked": True}
     print(json.dumps(result), flush=True)
     return 0
 
@@ -58,7 +64,8 @@ def self_test(dashboard):
 def existing_app(url):
     try:
         with urllib.request.urlopen(url + "/health", timeout=.5) as response:
-            return json.load(response).get("app") == "beyond-net-migration"
+            health = json.load(response)
+            return health.get("app") == "beyond-net-migration" and health.get("research_version") == "national-v2"
     except (OSError, ValueError):
         return False
 

@@ -1,0 +1,6 @@
+pattern,counties,share_all_eligible_counties
+both_positive,1501,0.4862325882734046
+both_negative,1033,0.33462908973113054
+people_in_agi_out,329,0.10657596371882086
+people_out_agi_in,216,0.06997084548104957
+zero_balance,8,0.0025915127955944283

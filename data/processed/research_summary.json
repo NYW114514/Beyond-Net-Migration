@@ -1,0 +1,313 @@
+{
+  "release": "2022–2023",
+  "unit_of_analysis": "county",
+  "population": "eligible domestic matched-tax-return county summaries",
+  "weighting": "one equal weight per eligible county; not population weighted",
+  "denominator": 3087,
+  "same_sign": 2534,
+  "opposite_sign": 545,
+  "zero_balance": 8,
+  "same_sign_share": 0.8208616780045351,
+  "opposite_sign_share": 0.17654680919987042,
+  "same_sign_share_excluding_zero_balances": 0.8229944787268594,
+  "patterns": [
+    {
+      "pattern": "both_positive",
+      "counties": 1501,
+      "share_all_eligible_counties": 0.4862325882734046
+    },
+    {
+      "pattern": "both_negative",
+      "counties": 1033,
+      "share_all_eligible_counties": 0.33462908973113054
+    },
+    {
+      "pattern": "people_in_agi_out",
+      "counties": 329,
+      "share_all_eligible_counties": 0.10657596371882086
+    },
+    {
+      "pattern": "people_out_agi_in",
+      "counties": 216,
+      "share_all_eligible_counties": 0.06997084548104957
+    },
+    {
+      "pattern": "zero_balance",
+      "counties": 8,
+      "share_all_eligible_counties": 0.0025915127955944283
+    }
+  ],
+  "people_imbalance_definition": "abs(in_people-out_people)/(in_people+out_people)",
+  "people_imbalance_bands": [
+    {
+      "band": "<1%",
+      "counties": 314,
+      "same_sign": 173,
+      "opposite_sign": 133,
+      "zero_balance": 8,
+      "opposite_share_all_counties_in_band": 0.42356687898089174
+    },
+    {
+      "band": "1–<5%",
+      "counties": 1074,
+      "same_sign": 778,
+      "opposite_sign": 296,
+      "zero_balance": 0,
+      "opposite_share_all_counties_in_band": 0.2756052141527002
+    },
+    {
+      "band": "5–<10%",
+      "counties": 857,
+      "same_sign": 765,
+      "opposite_sign": 92,
+      "zero_balance": 0,
+      "opposite_share_all_counties_in_band": 0.1073512252042007
+    },
+    {
+      "band": "10–<20%",
+      "counties": 690,
+      "same_sign": 667,
+      "opposite_sign": 23,
+      "zero_balance": 0,
+      "opposite_share_all_counties_in_band": 0.03333333333333333
+    },
+    {
+      "band": "≥20%",
+      "counties": 152,
+      "same_sign": 151,
+      "opposite_sign": 1,
+      "zero_balance": 0,
+      "opposite_share_all_counties_in_band": 0.006578947368421052
+    }
+  ],
+  "opposite_counties_with_imbalance_below_5_percent": 429,
+  "exception_diagnostics": [
+    {
+      "diagnostic": "people_and_returns_agree_but_agi_opposes",
+      "counties": 349,
+      "share_of_opposite_sign_counties": 0.6403669724770642
+    },
+    {
+      "diagnostic": "people_and_returns_oppose_agi_agrees_with_returns",
+      "counties": 188,
+      "share_of_opposite_sign_counties": 0.344954128440367
+    },
+    {
+      "diagnostic": "equal_return_counts",
+      "counties": 8,
+      "share_of_opposite_sign_counties": 0.014678899082568808
+    }
+  ],
+  "sensitivity_by_minimum_return_volume": [
+    {
+      "minimum_combined_returns": 0,
+      "counties": 3087,
+      "opposite_sign_counties": 545,
+      "opposite_share": 0.17654680919987042,
+      "imbalance_bands": [
+        {
+          "band": "<1%",
+          "counties": 314,
+          "same_sign": 173,
+          "opposite_sign": 133,
+          "zero_balance": 8,
+          "opposite_share_all_counties_in_band": 0.42356687898089174
+        },
+        {
+          "band": "1–<5%",
+          "counties": 1074,
+          "same_sign": 778,
+          "opposite_sign": 296,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.2756052141527002
+        },
+        {
+          "band": "5–<10%",
+          "counties": 857,
+          "same_sign": 765,
+          "opposite_sign": 92,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.1073512252042007
+        },
+        {
+          "band": "10–<20%",
+          "counties": 690,
+          "same_sign": 667,
+          "opposite_sign": 23,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.03333333333333333
+        },
+        {
+          "band": "≥20%",
+          "counties": 152,
+          "same_sign": 151,
+          "opposite_sign": 1,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.006578947368421052
+        }
+      ]
+    },
+    {
+      "minimum_combined_returns": 1000,
+      "counties": 1782,
+      "opposite_sign_counties": 304,
+      "opposite_share": 0.17059483726150393,
+      "imbalance_bands": [
+        {
+          "band": "<1%",
+          "counties": 203,
+          "same_sign": 120,
+          "opposite_sign": 82,
+          "zero_balance": 1,
+          "opposite_share_all_counties_in_band": 0.4039408866995074
+        },
+        {
+          "band": "1–<5%",
+          "counties": 690,
+          "same_sign": 512,
+          "opposite_sign": 178,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.2579710144927536
+        },
+        {
+          "band": "5–<10%",
+          "counties": 503,
+          "same_sign": 464,
+          "opposite_sign": 39,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.0775347912524851
+        },
+        {
+          "band": "10–<20%",
+          "counties": 337,
+          "same_sign": 333,
+          "opposite_sign": 4,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.011869436201780416
+        },
+        {
+          "band": "≥20%",
+          "counties": 49,
+          "same_sign": 48,
+          "opposite_sign": 1,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.02040816326530612
+        }
+      ]
+    },
+    {
+      "minimum_combined_returns": 10000,
+      "counties": 386,
+      "opposite_sign_counties": 62,
+      "opposite_share": 0.16062176165803108,
+      "imbalance_bands": [
+        {
+          "band": "<1%",
+          "counties": 40,
+          "same_sign": 24,
+          "opposite_sign": 16,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.4
+        },
+        {
+          "band": "1–<5%",
+          "counties": 142,
+          "same_sign": 106,
+          "opposite_sign": 36,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.2535211267605634
+        },
+        {
+          "band": "5–<10%",
+          "counties": 114,
+          "same_sign": 107,
+          "opposite_sign": 7,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.06140350877192982
+        },
+        {
+          "band": "10–<20%",
+          "counties": 69,
+          "same_sign": 67,
+          "opposite_sign": 2,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.028985507246376812
+        },
+        {
+          "band": "≥20%",
+          "counties": 21,
+          "same_sign": 20,
+          "opposite_sign": 1,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.047619047619047616
+        }
+      ]
+    },
+    {
+      "minimum_combined_returns": 50000,
+      "counties": 66,
+      "opposite_sign_counties": 11,
+      "opposite_share": 0.16666666666666666,
+      "imbalance_bands": [
+        {
+          "band": "<1%",
+          "counties": 8,
+          "same_sign": 3,
+          "opposite_sign": 5,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.625
+        },
+        {
+          "band": "1–<5%",
+          "counties": 14,
+          "same_sign": 11,
+          "opposite_sign": 3,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.21428571428571427
+        },
+        {
+          "band": "5–<10%",
+          "counties": 25,
+          "same_sign": 23,
+          "opposite_sign": 2,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.08
+        },
+        {
+          "band": "10–<20%",
+          "counties": 16,
+          "same_sign": 16,
+          "opposite_sign": 0,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.0
+        },
+        {
+          "band": "≥20%",
+          "counties": 3,
+          "same_sign": 2,
+          "opposite_sign": 1,
+          "zero_balance": 0,
+          "opposite_share_all_counties_in_band": 0.3333333333333333
+        }
+      ]
+    }
+  ],
+  "opposite_counties_with_imbalance_at_least_20_percent": [
+    {
+      "fips": "12086",
+      "label": "Miami-Dade County, FL",
+      "people_imbalance": 0.23426636912606233,
+      "net_people": -39997.0,
+      "net_agi_usd": 498211000.0
+    }
+  ],
+  "interpretation_limits": [
+    "Descriptive association in one release, not a causal or out-of-sample predictive result.",
+    "The imbalance denominator is gross people covered in domestic moves, not resident population.",
+    "Zero balances remain a separate category in every band; shares use all counties in each band.",
+    "The two-factor decomposition uses tax returns, not people; the diagnostics separate the units.",
+    "Small filtered groups must display their denominators; monotonicity is not guaranteed after filtering.",
+    "AGI compares reported group income; it is not an actual money transfer or measured local welfare gain.",
+    "Miami-Dade is an extreme exception, not a representative national county or a representative exception."
+  ]
+}

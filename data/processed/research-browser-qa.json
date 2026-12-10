@@ -1,0 +1,14 @@
+{
+  "version": "national-v2",
+  "scope_filter": "Florida: 67 counties; 58 same, 9 opposite",
+  "scatter_only_filter": "545 points; RQ1 remains 2534/3087",
+  "county_cases": [
+    "Maricopa: same direction",
+    "Tarrant: group A",
+    "Miami-Dade: extreme exception"
+  ],
+  "deep_dive": "opened and rendered at positive width; outflow/returns = 64022",
+  "export": "actual browser ZIP download succeeded",
+  "horizontal_overflow": false,
+  "console_errors": []
+}

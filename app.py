@@ -10,16 +10,20 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
 
 import charts
+from dashboard_layout import build_layout
 from migration_data import GUIDE_URL, MigrationData, PATTERNS, SOURCE_PAGE, STATE_NAMES
+from research_metrics import DIAGNOSTICS, agreement_summary, annotate_counties, diagnostic_summary, imbalance_summary
 
 DATA = MigrationData.load()
+DATA.counties = annotate_counties(DATA.counties)
 DEFAULT_COUNTY = "12086"
 CASES = {
+    "case-maricopa": ("04013", "Maricopa"),
+    "case-los-angeles": ("06037", "Los Angeles"),
+    "case-broward": ("12011", "Broward"),
+    "case-tarrant": ("48439", "Tarrant"),
     "case-miami": ("12086", "Miami-Dade"),
-    "case-sf": ("06075", "San Francisco"),
     "case-santa-clara": ("06085", "Santa Clara"),
-    "case-san-mateo": ("06081", "San Mateo"),
-    "case-alameda": ("06001", "Alameda"),
 }
 GRAPH_CONFIG = {"displayModeBar": False, "responsive": True, "scrollZoom": False}
 app = Dash(__name__, title="Beyond Net Migration", update_title="Updating county…",
@@ -29,21 +33,10 @@ server = app.server
 
 def graph(component_id, figure=None):
     heights = {"national-scatter": 445, "flow-sankey": 420, "income-comparison": 235,
-               "decomposition-waterfall": 390, "connection-bars": 390}
+               "decomposition-waterfall": 390, "connection-bars": 390,
+               "imbalance-bars": 345, "diagnostic-bars": 295}
     return dcc.Graph(id=component_id, figure=figure or charts.empty("Loading data…"), config=GRAPH_CONFIG,
                      className="plot", responsive=True, style={"height": f"{heights[component_id]}px", "width": "100%"})
-
-
-def control(label, component, class_name=""):
-    return html.Div([html.Label(label), component], className=f"control {class_name}")
-
-
-def kpi(label, value_id, detail_id, accent=""):
-    return html.Div([html.P(label, className="kpi-label"), html.Div(id=value_id, className=f"kpi-value {accent}"), html.P(id=detail_id, className="kpi-detail")], className="kpi")
-
-
-def panel_heading(title, subtitle, extra=None):
-    return html.Div([html.Div([html.H3(title), html.P(subtitle, className="panel-subtitle")]), extra], className="panel-heading")
 
 
 def methods():
@@ -59,7 +52,7 @@ def methods():
             html.Div([
                 html.H4("A consistent comparison"),
                 html.P(f"{DATA.audit['source_counties']:,} county entries appear in the source files. The national comparison uses {len(DATA.counties):,} counties with disclosed domestic inflow and outflow counts and AGI, and positive return counts. {DATA.audit['excluded_counties']} entries are excluded."),
-                html.P("The national percentage weights each eligible county equally. The 545 opposite-sign counties include both directions of disagreement. A zero on either axis is reported separately."),
+                html.P("National percentages weight each eligible county equally and are rounded independently. The 545 opposite-sign counties include both directions of disagreement. A zero on either axis is reported separately. The 8 zero-people-balance counties are distinct from the 8 opposite-sign counties with equal return counts in diagnostic group C."),
                 html.P("IRS suppression code −1 is treated as unavailable. Named county flows exclude foreign moves, non-movers and subtotal records. The mirrored inflow and outflow files are not added together. Unlisted flows stay in a labeled remainder."),
             ]),
             html.Div([
@@ -79,98 +72,7 @@ def methods():
     ], className="methodology", id="methodology")
 
 
-app.layout = html.Div([
-    html.Header([
-        html.Div([html.Span(className="brand-mark", **{"aria-hidden": "true"}), html.Span("FIELDNOTES", className="brand-name"), html.Span("/ Migration & income", className="brand-section")], className="brand"),
-        html.Div([html.Span("INFO7374"), html.Span("FINAL PROJECT", className="nav-tag")], className="nav-meta"),
-    ], className="topbar"),
-    html.Main([
-        html.Section([
-            html.Div([
-                html.P("IRS COUNTY-TO-COUNTY MIGRATION  /  2022–2023", className="eyebrow"),
-                html.H1(["Beyond net ", html.Em("migration.")]),
-                html.P("Losing people can coexist with higher incoming reported income. Explore the moves, the groups, and the arithmetic behind the gap.", className="hero-copy"),
-                html.Div([html.A("National patterns", href="#national"), html.A("County flows", href="#flows"), html.A("Explain the gap", href="#decomposition")], className="section-nav"),
-            ], className="hero-main"),
-            html.Div([
-                html.P("A DIFFERENT DIRECTION", className="insight-kicker"),
-                html.Div(f"{DATA.audit['opposite_sign_share']:.1%}", className="insight-number"),
-                html.P([html.Strong(f"{DATA.audit['opposite_sign_counties']:,} of {len(DATA.counties):,} counties"), " have opposite signs for net people covered and the AGI difference."], className="insight-text"),
-                html.Button("Explore these counties", id="explore-opposite", n_clicks=0, className="insight-button"),
-            ], className="hero-insight"),
-        ], className="hero"),
-        html.Section([
-            control("EXPLORE A COUNTY", dcc.Dropdown(
-                id="county-select", options=[{"label": r.label, "value": r.fips} for r in DATA.counties.itertuples()],
-                value=DEFAULT_COUNTY, clearable=False, searchable=True, placeholder="Search a county or state…", optionHeight=38,
-            ), "county-control"),
-            html.Div([html.Span("Try a case", className="case-label"), html.Div([html.Button(label, id=identifier, n_clicks=0, className="case-button") for identifier, (_, label) in CASES.items()], className="case-buttons")], className="cases"),
-            html.Button("Export county data", id="export-county", n_clicks=0, className="button-secondary"),
-        ], className="explorer-toolbar"),
-        html.Section([
-            html.Div([html.Div([html.P("COUNTY PROFILE", className="eyebrow"), html.H2(id="county-title")]), html.Span(id="county-pattern", className="pattern-badge")], className="profile-heading"),
-            html.Div([
-                kpi("Net people covered", "kpi-people", "kpi-people-detail"),
-                kpi("Inflow − outflow AGI", "kpi-agi", "kpi-agi-detail"),
-                kpi("Net tax returns", "kpi-returns", "kpi-returns-detail"),
-                kpi("Mean AGI gap per return", "kpi-mean", "kpi-mean-detail"),
-            ], className="kpi-grid"),
-            html.Div(id="county-narrative", className="county-narrative"),
-        ], className="profile-section"),
-        html.Section([
-            html.Div([html.Div([html.P("SEE THE BIG PICTURE", className="eyebrow"), html.H2("When the two balances disagree"), html.P("Each point is one eligible county. Click a point to explore its profile.", className="section-description")]), html.Button("Download comparison CSV", id="export-comparison", n_clicks=0, className="button-secondary")], className="section-heading"),
-            html.Div([
-                control("State", dcc.Dropdown(id="state-filter", options=[{"label": "All states + DC", "value": "ALL"}] + [{"label": name, "value": code} for code, name in STATE_NAMES.items()], value="ALL", clearable=False)),
-                control("Pattern", dcc.Dropdown(id="pattern-filter", options=[{"label": "All patterns", "value": "all"}, {"label": "Opposite signs only", "value": "opposite"}] + [{"label": meta["label"], "value": key} for key, meta in PATTERNS.items()], value="all", clearable=False)),
-                control("Minimum combined returns", dcc.Dropdown(id="min-returns", options=[{"label": label, "value": value} for value, label in [(0, "No minimum"), (1000, "1,000 returns"), (10000, "10,000 returns"), (50000, "50,000 returns")]], value=0, clearable=False)),
-                control("Axis scale", dcc.RadioItems(id="axis-scale", options=[{"label": "Signed log", "value": "log"}, {"label": "Linear", "value": "linear"}], value="log", inline=True, className="radio-group")),
-            ], className="comparison-controls"),
-            html.Div([
-                html.Div([graph("national-scatter"), html.P(id="comparison-note", className="chart-note")], className="scatter-panel"),
-                html.Aside([html.P("READ THE FOUR PATTERNS", className="aside-kicker"), html.Div(id="pattern-summary"), html.Div([html.Span(id="comparison-count", className="scope-number"), html.P("counties in this comparison", className="small-muted"), html.P("Filters change the comparison chart. Your selected county profile stays in place.", className="scope-note")], className="scope-summary")], className="pattern-aside"),
-            ], className="national-grid panel"),
-        ], className="dashboard-section", id="national"),
-        html.Section([
-            html.Div([html.Div([html.P("FOLLOW THE MOVES", className="eyebrow"), html.H2("Where do the groups come from — and go?"), html.P("Compare the selected county’s connections and the reported income of incoming and outgoing groups.", className="section-description")])], className="section-heading"),
-            html.Div([
-                html.Div([
-                    panel_heading("Origins & destinations", "US domestic moves only. Band widths represent the selected count."),
-                    html.Div([
-                        dcc.RadioItems(id="flow-direction", options=[{"label": "Inflow", "value": "in"}, {"label": "Outflow", "value": "out"}], value="in", inline=True, className="segmented"),
-                        dcc.RadioItems(id="flow-metric", options=[{"label": "People covered", "value": "people"}, {"label": "Tax returns", "value": "returns"}], value="people", inline=True, className="radio-group"),
-                        dcc.Dropdown(id="flow-top-n", options=[{"label": f"Top {n}", "value": n} for n in [5, 8, 12]], value=5, clearable=False, searchable=False, className="top-n"),
-                    ], className="flow-controls"),
-                    graph("flow-sankey"),
-                    html.P(id="flow-note", className="chart-note"),
-                ], className="panel flow-panel"),
-                html.Div([
-                    panel_heading("Compare the income structure", "Average reported AGI for each matched tax return."),
-                    graph("income-comparison"),
-                    html.Div(id="income-detail", className="income-detail"),
-                    html.P("These are means for different groups. The files do not reveal individual income distributions.", className="chart-note"),
-                ], className="panel income-panel"),
-            ], className="two-column flows-grid"),
-        ], className="dashboard-section", id="flows"),
-        html.Section([
-            html.Div([html.Div([html.P("ACCOUNT FOR THE DIFFERENCE", className="eyebrow"), html.H2("How much comes from count, and how much from mean AGI?"), html.P("A symmetric two-factor decomposition turns the total difference into two reconciling contributions.", className="section-description")])], className="section-heading"),
-            html.Div([
-                html.Div([
-                    panel_heading("Decompose the AGI difference", "Tax-return count contribution + mean AGI contribution = total difference."),
-                    graph("decomposition-waterfall"),
-                    html.Div(id="decomposition-note", className="decomposition-callout"),
-                ], className="panel"),
-                html.Div([
-                    panel_heading("Which connections contribute?", "Largest absolute AGI differences among connections disclosed in both directions."),
-                    graph("connection-bars"),
-                    html.P("The remainder reconciles to the county total and includes other and undisclosed connections. A missing direction is not treated as zero.", className="chart-note"),
-                ], className="panel"),
-            ], className="two-column decomposition-grid"),
-        ], className="dashboard-section", id="decomposition"),
-        methods(),
-        html.Footer([html.Div([html.Strong("Beyond Net Migration"), html.Span("A descriptive study of matched tax-return migration.")]), html.Span("Pandas · Plotly · Dash  /  IRS SOI 2022–2023")], className="footer"),
-    ], className="page"),
-    dcc.Download(id="county-download"), dcc.Download(id="comparison-download"),
-])
+app.layout = build_layout(DATA, CASES, graph, methods, DEFAULT_COUNTY)
 
 
 def county_profile(fips):
@@ -183,6 +85,19 @@ def county_profile(fips):
     agi_sentence = (f"The incoming group's reported AGI was {charts.money(abs(row.net_agi_usd))} {agi_direction} than the outgoing group's."
                     if row.net_agi_usd else "The two groups reported equal AGI totals.")
     story = [html.Strong(people_sentence), agi_sentence]
+    if row.opposite_signs:
+        group = DIAGNOSTICS[row.diagnostic]
+        case_context = [html.Strong(f"RQ3 group {group['short'][0]} · {group['title']}. "), group["description"]]
+    elif row.pattern == "zero_balance":
+        case_context = [html.Strong("Zero-balance county. "), "This county is counted separately from both same-sign and opposite-sign counties."]
+    else:
+        case_context = [html.Strong("Same-direction county. "), "This case illustrates the national majority pattern and is outside the three opposite-sign diagnostic groups."]
+    if row.fips == "12086":
+        tail = DATA.counties[DATA.counties.people_imbalance >= .20]
+        case_context = [html.Strong("Extreme exception · Miami-Dade. "),
+            f"Its relative people balance is {row.people_imbalance:.1%}. It is the only opposite-sign county among the {len(tail):,} counties with a relative balance of at least 20% in the full national sample. ", *case_context]
+    if row.fips != "12086":
+        case_context += [f" Relative people balance: {row.people_imbalance:.1%}."]
     if row.count_component * row.mean_component < 0:
         dominant = "mean AGI" if abs(row.mean_component) > abs(row.count_component) else "tax-return count"
         smaller = "tax-return count" if dominant == "mean AGI" else "mean AGI"
@@ -190,8 +105,8 @@ def county_profile(fips):
     else:
         explanation = f"The two contributions together produce an AGI difference of {charts.money(row.net_agi_usd, signed=True, digits=3)}."
     details = html.Table([
-        html.Thead(html.Tr([html.Th("Group"), html.Th("Tax returns"), html.Th("People / return")])),
-        html.Tbody([html.Tr([html.Td(label), html.Td(charts.integer(row[f"{direction}_returns"])), html.Td(f"{row[f'{direction}_people_per_return']:.2f}")]) for direction, label in [("in", "Inflow"), ("out", "Outflow")]]),
+        html.Thead(html.Tr([html.Th("Group"), html.Th("People"), html.Th("Tax returns"), html.Th("People / return")])),
+        html.Tbody([html.Tr([html.Td(label), html.Td(charts.integer(row[f"{direction}_people"])), html.Td(charts.integer(row[f"{direction}_returns"])), html.Td(f"{row[f'{direction}_people_per_return']:.2f}")]) for direction, label in [("in", "Inflow"), ("out", "Outflow")]]),
     ])
     return (
         row.label, pattern["label"], {"color": pattern["color"], "borderColor": pattern["color"] + "40", "backgroundColor": pattern["color"] + "0e"},
@@ -200,7 +115,7 @@ def county_profile(fips):
         charts.integer(row.net_returns, signed=True), f"{charts.integer(row.in_returns)} in · {charts.integer(row.out_returns)} out",
         charts.money(row.mean_agi_gap, signed=True, digits=1), "Inflow mean minus outflow mean",
         story, charts.income_comparison(row), details, charts.decomposition_waterfall(row),
-        explanation, charts.connection_bars(DATA, row.fips),
+        explanation, charts.connection_bars(DATA, row.fips), case_context,
     )
 
 
@@ -212,6 +127,7 @@ def county_profile(fips):
     Output("kpi-mean", "children"), Output("kpi-mean-detail", "children"),
     Output("county-narrative", "children"), Output("income-comparison", "figure"), Output("income-detail", "children"),
     Output("decomposition-waterfall", "figure"), Output("decomposition-note", "children"), Output("connection-bars", "figure"),
+    Output("case-context", "children"),
     Input("county-select", "value"),
 )
 def update_county(fips):
@@ -229,9 +145,61 @@ def select_county(click_data, *_):
     return no_update
 
 
-@app.callback(Output("pattern-filter", "value"), Input("explore-opposite", "n_clicks"), prevent_initial_call=True)
-def explore_opposite(_):
-    return "opposite"
+@app.callback(Output("pattern-filter", "value"), Output("state-filter", "value"),
+              Output("min-returns", "value"), Output("axis-scale", "value"),
+              Input("explore-opposite", "n_clicks"), Input("reset-analysis", "n_clicks"), prevent_initial_call=True)
+def change_national_view(*_):
+    if ctx.triggered_id == "reset-analysis":
+        return "all", "ALL", 0, "log"
+    return "opposite", no_update, no_update, no_update
+
+
+def national_research(state, minimum):
+    # Never condition RQ2 or RQ3 on the outcome selected in the scatter-only filter.
+    frame = DATA.comparison(state, "all", minimum)
+    stats = agreement_summary(frame)
+    n = stats["counties"]
+    scope = f"Analysis scope: {STATE_NAMES.get(state, 'All states + DC')} · {n:,} eligible counties · minimum {minimum or 0:,} combined returns. Applies to RQ1–RQ3; county selection is independent."
+    cards = [html.Div([html.P(label, className="kpi-label"),
+        html.Div(f"{stats[key + '_share']:.1%}" if n else "—", className="kpi-value"),
+        html.P(f"{stats[key]:,} / {n:,} counties" if n else "No eligible counties", className="kpi-detail")], className="kpi")
+        for label, key in [("Same direction · current scope", "same"), ("Opposite directions · current scope", "opposite"), ("Zero balance · current scope", "zero")]]
+    if n:
+        agreement = f"Finding · {stats['same_share']:.1%} ({stats['same']:,}/{n:,}) have the same direction; {stats['opposite_share']:.1%} ({stats['opposite']:,}/{n:,}) have opposite directions. {stats['zero']:,} zero balances remain separate."
+    else:
+        agreement = "No finding in this scope: no eligible counties meet the state and return-volume filters."
+    bands = imbalance_summary(frame)
+    occupied = bands[bands.counties > 0]
+    if len(occupied) >= 2:
+        first, last = occupied.iloc[0], occupied.iloc[-1]
+        rates = f"{first.opposite_share_all_counties_in_band:.1%} ({int(first.opposite_sign):,}/{int(first.counties):,}) in the {first.band} band versus {last.opposite_share_all_counties_in_band:.1%} ({int(last.opposite_sign):,}/{int(last.counties):,}) in the {last.band} band."
+        if state == "ALL" and not minimum:
+            boundary = "Finding · Divergence is more common near a balanced people flow: " + rates
+        else:
+            boundary = "Finding in this scope · Opposite-sign rates are " + rates + " Read the intermediate bands and their sample sizes alongside these endpoints."
+    elif len(occupied) == 1:
+        row = occupied.iloc[0]
+        boundary = f"Only the {row.band} band contains counties in this scope: {int(row.opposite_sign):,}/{int(row.counties):,} have opposite signs ({row.opposite_share_all_counties_in_band:.1%}). There is no between-band comparison."
+    else:
+        boundary = "No finding in this scope: no eligible counties are available for the relative-balance comparison."
+    groups = diagnostic_summary(frame)
+    total = stats["opposite"]
+    diagnostic_scope = f"Denominator: {total:,} opposite-sign counties within the {n:,}-county analysis scope. Percentages refer to exceptions, not all counties or people."
+    if total:
+        a, b, c = groups.counties.tolist()
+        diagnostic = f"Finding · Among {total:,} opposite-sign counties, {a:,} ({a / total:.1%}) are in group A, {b:,} ({b / total:.1%}) in group B, and {c:,} ({c / total:.1%}) in group C. People/return-count differences and mean AGI contributions describe distinct structures."
+    else:
+        diagnostic = "No opposite-sign counties in this scope. The three exception groups contain zero counties; no diagnostic shares are inferred."
+    return scope, cards, agreement, charts.imbalance_bars(frame), boundary, charts.diagnostic_bars(frame), diagnostic_scope, diagnostic
+
+
+@app.callback(Output("analysis-scope", "children"), Output("agreement-metrics", "children"),
+              Output("agreement-finding", "children"), Output("imbalance-bars", "figure"),
+              Output("imbalance-finding", "children"), Output("diagnostic-bars", "figure"),
+              Output("diagnostic-scope", "children"), Output("diagnostic-finding", "children"),
+              Input("state-filter", "value"), Input("min-returns", "value"))
+def update_national_research(state, minimum):
+    return national_research(state, minimum)
 
 
 @app.callback(Output("national-scatter", "figure"), Output("pattern-summary", "children"),
@@ -291,7 +259,7 @@ def export_comparison(_, state, pattern, minimum):
 
 @server.get("/health")
 def health():
-    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows)}
+    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows), "research_version": "national-v2"}
 
 
 if __name__ == "__main__":

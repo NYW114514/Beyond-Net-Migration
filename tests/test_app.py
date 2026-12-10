@@ -5,7 +5,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from app import app, county_export_bytes, county_profile, update_comparison, update_flows
+from app import CASES, app, county_export_bytes, county_profile, update_comparison, update_flows
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def post_callback(client, key, inputs, changed):
 def test_dash_layout_and_local_assets(client):
     assert client.get("/").status_code == 200
     assert client.get("/_dash-layout").status_code == 200
-    assert len(client.get("/_dash-dependencies").json) == 7
+    assert len(client.get("/_dash-dependencies").json) == 8
     assert client.get("/assets/style.css").status_code == 200
     assert client.get("/health").json["eligible_counties"] == 3087
 
@@ -46,7 +46,7 @@ def test_county_selection_recomputes_linked_views(client):
 def test_national_point_click_selects_the_correct_county(client):
     key = "county-select.value"
     inputs = [{"id": "national-scatter", "property": "clickData", "value": {"points": [{"customdata": ["06085", "Santa Clara County, CA"]}]}}]
-    inputs += [{"id": identifier, "property": "n_clicks", "value": 0} for identifier in ["case-miami", "case-sf", "case-santa-clara", "case-san-mateo", "case-alameda"]]
+    inputs += [{"id": identifier, "property": "n_clicks", "value": 0} for identifier in CASES]
     result = post_callback(client, key, inputs, "national-scatter.clickData")
     assert result["county-select"]["value"] == "06085"
 
