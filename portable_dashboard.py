@@ -56,7 +56,7 @@ def self_test(dashboard):
     result = {"status": "passed", "frozen": bool(getattr(sys, "frozen", False)),
         "eligible_counties": len(dashboard.DATA.counties), "named_domestic_flows": len(dashboard.DATA.flows),
         "local_resources_checked": len(resources), "county_profiles_checked": 5,
-        "research_version": "national-v2", "national_research_checked": True}
+        "research_version": "national-v2", "app_version": client.get("/health").json["app_version"], "national_research_checked": True}
     print(json.dumps(result), flush=True)
     return 0
 
@@ -65,7 +65,7 @@ def existing_app(url):
     try:
         with urllib.request.urlopen(url + "/health", timeout=.5) as response:
             health = json.load(response)
-            return health.get("app") == "beyond-net-migration" and health.get("research_version") == "national-v2"
+            return health.get("app") == "beyond-net-migration" and health.get("app_version") == "2.0.1"
     except (OSError, ValueError):
         return False
 

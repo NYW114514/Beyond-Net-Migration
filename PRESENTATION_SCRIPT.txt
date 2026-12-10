@@ -4,13 +4,14 @@ National-v2 · County aggregates throughout · Target: approximately 12–13 min
 使用方式：英文为口头稿，中文方括号为操作提示，不用念。时间为排练目标，并非已计时保证。
 演讲前：提前打开线上页面并确认首屏为 82.1%；点击 Reset national view；案例恢复 Miami-Dade；深入探索默认折叠。
 主线固定：全国同向规律 -> 规律的边界 -> 反向县的统计结构 -> 县级解释 -> 回到全国结论。
+公式安排：主展示不用打开计算公式，也不用推导。RQ2 用一句话解释相对迁移不平衡程度；RQ3 口头解释税表数量如何连接人数与 AGI。对称分解公式留在底部折叠方法说明中，老师追问时再打开。
 
 0:00–1:00 | RESEARCH BACKGROUND
 [停在首屏，不先讲 Miami-Dade。]
 
 My project is called Beyond Net Migration. It examines county-level migration and reported income across the United States.
 
-Migration redistributes people across counties. It also redistributes groups associated with different amounts of reported income. A county can receive more people than it loses, or lose more people than it receives. We can make a parallel comparison between the reported income totals associated with incoming and outgoing returns.
+When people move between counties, we can count the people moving in and out. We can also add up the income reported on their tax returns. These give us two county-level balances: a people balance and a reported-income balance.
 
 My main question is: how do these two county balances relate? How often do their directions agree, when is disagreement more common, and what statistical structures distinguish the exceptions?
 
@@ -21,7 +22,7 @@ The main national result is that 82.1 percent of eligible counties have matching
 
 The source is the IRS 2022–2023 county-to-county migration release. The IRS matches returns filed in two consecutive years and uses changes in mailing address to identify migration.
 
-There are two balances in this study. The people balance is people covered by incoming returns minus people covered by outgoing returns. The AGI balance is incoming returns' total adjusted gross income minus outgoing returns' total AGI. A positive value means the incoming total is higher; a negative value means the outgoing total is higher.
+The people balance is people covered by incoming returns minus people covered by outgoing returns. The income measure is AGI, or adjusted gross income: an income amount reported on U.S. tax returns. I add up incoming AGI and subtract outgoing AGI to get the county's AGI balance. A positive balance means the incoming total is higher; a negative balance means the outgoing total is higher.
 
 The unit of analysis is always the county. The data contain county aggregates, not individual records used to track personal income changes. Also, people covered by matched returns do not represent every resident.
 
@@ -44,16 +45,16 @@ Another 545 counties, or 17.7 percent, have opposite directions. These include b
 
 The conclusion is clear: matching directions are the national majority pattern. The exceptions do not overturn that result.
 
-[点击 Show opposite-sign points；指向 545 points，再指出 RQ1 结论仍为 82.1%。随后点击 Reset national view。]
+[可选点击 Show opposite-sign points，简短指向另外两个象限，然后点击 Reset national view；不用讲筛选器的技术逻辑。]
 
-This button isolates the opposite-sign points for inspection. It does not redefine the sample used by the next research modules. State and return-volume filters update all three modules; the scatter's point filter only changes what is plotted.
+These two smaller groups are the exceptions we will examine next. The national majority remains the same-direction group.
 
 5:00–7:00 | RQ2 — THE BOUNDARY OF AGREEMENT
-[滚到 RQ2，指向公式及每组 n。]
+[滚到 RQ2，保持 How this measure is calculated 折叠，指向每组 n。]
 
 The second question is whether disagreement has a systematic relationship with how closely inflows and outflows are balanced.
 
-To compare counties of different sizes, I calculate the absolute net people balance divided by incoming plus outgoing people. This is a relative migration imbalance. Its denominator is gross migration people covered, not the county's resident population.
+To compare counties of different sizes, I use relative migration imbalance. It expresses the gap between incoming and outgoing people as a share of their combined total.
 
 A value close to zero means incoming and outgoing people counts are close. A larger value means the two counts are further apart relative to the total flow.
 
@@ -61,39 +62,39 @@ I use five fixed bands. Among the 314 counties below one percent, 133 have oppos
 
 This gives the second national finding: disagreement is more common when people inflows and outflows are close to balance. When the relative imbalance is large, matching directions are much more common in this release.
 
-The pattern is descriptive. It does not establish a causal mechanism or prove that these rates apply to other years. The county counts are shown because filtered groups can be small, and their rates need not follow the national ordering.
+The county counts are displayed so we can read each percentage together with its sample size.
 
 7:00–9:00 | RQ3 — THE STRUCTURE OF THE EXCEPTIONS
 [滚到 RQ3，指向 A、B、C。]
 
 The third question concerns the 545 opposite-sign counties. Do they all have the same structure?
 
-The key distinction is between people and tax returns. One return can cover more than one person. Total people equal return count multiplied by average people per return. Total AGI equals return count multiplied by mean AGI per return.
+Tax returns give us the link between the two county totals. One return can cover more than one person. The people total depends on how many returns move and how many people each return covers. The AGI total depends on how many returns move and the average AGI per return. So we use return counts to connect the people and income sides of the same county-level comparison.
 
 Group A contains 349 counties, or 64 percent of the exceptions. Their people and return-count balances agree, but AGI points the other way. In every county in this group, the mean AGI contribution outweighs the opposing return-count contribution.
 
-Group B contains 188 counties, or 34.5 percent. Their people and return-count balances already point in different directions, while AGI agrees with return counts. Here we must account for the distinction between people and returns; we cannot simply substitute one count for the other. This classification does not claim that mean AGI differences are unimportant in these counties.
+Group B contains 188 counties, or 34.5 percent. Their people and return-count balances already point in different directions, while AGI agrees with return counts. Differences in people covered per return matter here. For example, more people can arrive even when fewer returns arrive, if incoming returns cover more people on average.
 
 Group C contains eight counties with equal incoming and outgoing return counts. Their count contribution is zero, so the AGI difference comes from mean AGI differences.
 
-The conclusion is that the exceptions have several statistical structures. The group averages help explain county totals; the research remains at the county aggregate level. This is an accounting diagnosis, not a causal explanation of why people moved.
+The main finding is that group A accounts for the majority of exceptions: 64 percent. In those counties, mean AGI differences outweigh the opposing return-count contribution. The other groups show why we must also distinguish people from returns.
 
 9:00–12:00 | COUNTY CASE — MIAMI-DADE AS AN EXTREME EXCEPTION
 [滚到 County case；如不是 Miami-Dade，点击其按钮。]
 
 Now I will use Miami-Dade to show how the national categories can be read in a real county.
 
-I am choosing it as an extreme exception, not a typical county. Its relative people balance is 23.4 percent. It is the only opposite-sign county among the 152 counties in the at-least-twenty-percent band.
+I am choosing it as an extreme exception, not a typical county. Its relative migration imbalance is 23.4 percent. It is the only opposite-sign county among the 152 counties in the at-least-twenty-percent band.
 
 Miami-Dade has 39,997 fewer people covered in inflow than outflow, but incoming AGI exceeds outgoing AGI by approximately 498 million dollars. It belongs to group A: people and return-count balances are both negative, while the AGI balance is positive.
 
 [指向平均 AGI 图及下方人数/税表表格，再指向瀑布图。]
 
-There are about 42,843 incoming returns and 64,022 outgoing returns. However, mean AGI per incoming return is about 127,900 dollars, compared with about 77,800 dollars per outgoing return.
+There are 42,843 incoming returns and 64,022 outgoing returns. However, mean AGI per incoming return is about 127,900 dollars, compared with about 77,800 dollars per outgoing return. That is a 64.4 percent higher incoming average.
 
 The waterfall quantifies the two contributions. The lower incoming return count contributes approximately negative 2.178 billion dollars. The higher incoming mean AGI contributes approximately positive 2.677 billion. The two contributions reconcile to the positive 498-million-dollar total, with displayed values rounded.
 
-This symmetric decomposition averages the two possible replacement orders. It uses return counts consistently with mean AGI per return. It does not estimate what would happen if a policy changed migration.
+The chart separates the return-count contribution from the average-income contribution. The average-income advantage is large enough to offset the smaller incoming return count. The detailed calculation is available in the methodology section if needed.
 
 [时间允许时打开 Optional deep dive；切 Outflow，再切 Tax returns；不逐个介绍所有连接。]
 
@@ -112,9 +113,9 @@ First, people and AGI migration balances have the same direction in 82.1 percent
 
 Second, divergence is more common near a balanced people flow. The opposite-sign rate ranges from 42.4 percent in the below-one-percent band to 0.7 percent in the at-least-twenty-percent band.
 
-Third, opposite-sign counties do not share a single statistical structure. Explaining them requires separating people from return counts and examining mean AGI contributions.
+Third, 64 percent of opposite-sign counties have mean AGI contributions that outweigh the opposing return-count contributions. The remaining cases involve people and return counts pointing in different directions, or equal return counts.
 
-The limits are the single release, the matched tax-filing coverage, and the aggregate nature of the data. An AGI balance is not an actual cash transfer or a measured change in the entire county's income. The study identifies county-level patterns and their statistical composition, rather than migration motives or causal economic effects.
+These findings describe this release and the people covered by matched returns. We have not tested whether the same relationship holds in other years. The decomposition explains how the county balances add up; it does not establish why people moved or a causal economic effect. As noted earlier, the AGI balance is a comparison of reported totals, not an actual cash transfer or a measured change in all county income.
 
 Thank you.
 
@@ -124,3 +125,4 @@ Thank you.
   可能被问“这是否代表整个县变富了”：No. It compares the reported AGI totals of incoming and outgoing returns; it does not measure the change in all county income.
   可能被问“为什么不只展示 Miami-Dade”：It is an extreme exception. The national findings are established using all eligible counties before the case is introduced.
   可能被问“零差额的 8 县和 RQ3 的 8 县是否同一组”：No. The first eight have a zero people balance and are outside the opposite-sign sample. Group C contains eight opposite-sign counties with equal return counts.
+  可能被问“贡献具体怎么算”：We use a symmetric two-factor decomposition of total AGI into return count and mean AGI. It averages the two possible replacement orders, and the two contributions add exactly to the total AGI difference. [此时再打开底部 Read methodology，不需要现场推导。]

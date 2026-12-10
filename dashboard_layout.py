@@ -37,8 +37,8 @@ def build_layout(data, cases, graph, methods, default_county):
                 html.Div([
                     html.P("U.S. COUNTY-TO-COUNTY MIGRATION  /  IRS 2022–2023", className="eyebrow"),
                     html.H1(["Beyond net ", html.Em("migration.")]),
-                    html.P("How do county-level net migration and reported AGI balances relate — and when do their directions diverge?", className="hero-copy"),
-                    html.P("A national study of county aggregates: the general pattern, its boundaries, and the statistical structure of the exceptions.", className="hero-context"),
+                    html.P("Migration redistributes people across counties, along with the reported income associated with incoming and outgoing groups.", className="hero-copy"),
+                    html.P("Across U.S. counties, how closely do net migration and incoming-minus-outgoing adjusted gross income (AGI) align? When do their directions diverge, and what statistical structures account for the difference?", className="hero-context"),
                     html.Div([html.A(label, href=href) for label, href in [
                         ("Data", "#data"), ("RQ1 · Agreement", "#national"), ("RQ2 · Boundary", "#boundary"),
                         ("RQ3 · Structure", "#structure"), ("County case", "#county-case"), ("Conclusions", "#conclusions"),
@@ -63,7 +63,7 @@ def build_layout(data, cases, graph, methods, default_county):
                     html.Div([html.H3("People balance"), html.P("People covered by incoming returns − people covered by outgoing returns.", className="definition-text"),
                               html.P("N2 counts people covered by matched returns; it is not a census of all residents.", className="small-muted")], className="definition-card"),
                     html.Div([html.H3("AGI balance"), html.P("Incoming returns’ AGI total − outgoing returns’ AGI total.", className="definition-text"),
-                              html.P("AGI = adjusted gross income, a tax-return income measure. This is a comparison of county-level totals.", className="small-muted")], className="definition-card"),
+                              html.P("AGI (adjusted gross income) is an income amount reported on U.S. tax returns. Here we compare county-level totals associated with incoming and outgoing returns.", className="small-muted")], className="definition-card"),
                     html.Div([html.H3("National sample"), html.P(f"{n:,} eligible counties and county equivalents; each county has equal weight.", className="definition-text"),
                               html.P("2022–2023 refers to matched filing years. AGI generally reflects tax year 2022 and may precede the move.", className="small-muted")], className="definition-card"),
                 ], className="definition-grid"),
@@ -112,9 +112,13 @@ def build_layout(data, cases, graph, methods, default_county):
 
             html.Section([
                 heading("RQ2 · BOUNDARY OF AGREEMENT", "When are opposite directions more common?",
-                        "Compare divergence rates across fixed bands of the relative people balance."),
+                        "Compare divergence rates across fixed bands of relative migration imbalance."),
                 html.Div([
-                    html.Div("Relative people balance = |inflow people − outflow people| / (inflow people + outflow people)", className="equation balance-equation"),
+                    html.P("Relative migration imbalance measures how far incoming and outgoing people counts differ, relative to their combined total. A value near zero means the two flows are close to balance.", className="measure-intro"),
+                    html.Details([
+                        html.Summary("How this measure is calculated"),
+                        html.Div("Relative migration imbalance = |inflow people − outflow people| / (inflow people + outflow people)", className="equation balance-equation"),
+                    ], className="measure-definition"),
                     graph("imbalance-bars"),
                     html.P("Each percentage uses all counties in its band, including any zero balances. n is the band’s county count. This ratio measures migration imbalance, not resident population growth.", className="chart-note"),
                 ], className="panel"),
@@ -126,6 +130,10 @@ def build_layout(data, cases, graph, methods, default_county):
                 heading("RQ3 · STRUCTURE OF THE EXCEPTIONS", "What distinguishes the opposite-sign counties?",
                         "First separate people from tax returns; then examine return-count and mean AGI contributions."),
                 html.Div([
+                    html.Div([
+                        html.Strong("Tax returns connect the two county totals. "),
+                        "People totals depend on the number of returns and the people covered per return. AGI totals depend on the number of returns and mean AGI per return. These are aggregate relationships within each county.",
+                    ], className="measure-intro"),
                     graph("diagnostic-bars"),
                     html.P(id="diagnostic-scope", className="chart-note"),
                     html.Div([html.Div([html.P(meta["short"], className="diagnostic-label", style={"color": meta["color"]}),
@@ -159,7 +167,7 @@ def build_layout(data, cases, graph, methods, default_county):
                     html.Div([
                         html.Div([html.H3("Aggregate income structure"), html.P("Group averages explain county totals; they are not individual observations.", className="panel-subtitle")], className="panel-heading"),
                         graph("income-comparison"), html.Div(id="income-detail", className="income-detail"),
-                        html.P("People = returns × people per return. AGI = returns × mean AGI per return.", className="chart-note"),
+                        html.P("Return counts connect the people total through people covered per return, and the AGI total through mean AGI per return.", className="chart-note"),
                     ], className="panel income-panel"),
                     html.Div([
                         html.Div([html.H3("Decompose the AGI balance"), html.P("Return-count contribution + mean AGI contribution = total difference.", className="panel-subtitle")], className="panel-heading"),
@@ -198,8 +206,8 @@ def build_layout(data, cases, graph, methods, default_county):
                         html.P(f"{baseline['same']:,} counties have matching people and AGI balance signs; {baseline['opposite']:,} oppose and {baseline['zero']} have a zero balance.")], className="conclusion-card"),
                     html.Article([html.P("02 · BOUNDARY", className="eyebrow"), html.H3(f"{bands.iloc[0].opposite_share_all_counties_in_band:.1%} → {bands.iloc[-1].opposite_share_all_counties_in_band:.1%} divergence"),
                         html.P("Opposite directions are more common near a balanced people flow: these are the rates for relative balances below 1% and at least 20%, respectively.")], className="conclusion-card"),
-                    html.Article([html.P("03 · EXCEPTION STRUCTURE", className="eyebrow"), html.H3("Separate people, returns and mean AGI"),
-                        html.P(f"The {baseline['opposite']:,} exceptions split into {int(diagnostics.iloc[0].counties):,}, {int(diagnostics.iloc[1].counties):,} and {int(diagnostics.iloc[2].counties):,} counties across the three diagnostic groups. A single explanation does not fit them all.")], className="conclusion-card"),
+                    html.Article([html.P("03 · EXCEPTION STRUCTURE", className="eyebrow"), html.H3(f"{diagnostics.iloc[0].share_of_opposite_sign_counties:.1%}: mean AGI outweighs count"),
+                        html.P(f"In {int(diagnostics.iloc[0].counties):,} of the {baseline['opposite']:,} opposite-sign counties, the mean AGI contribution outweighs the opposing return-count contribution. Another {int(diagnostics.iloc[1].counties):,} have opposing people/return-count directions; {int(diagnostics.iloc[2].counties):,} have equal return counts.")], className="conclusion-card"),
                 ], className="conclusion-grid"),
                 html.P("Scope: one IRS release and matched tax-filing populations. These results describe county migration-related AGI balances, not changes in a county’s entire income, actual cash transfers, migration motives or causal economic effects.", className="limits-note"),
             ], className="dashboard-section conclusion-section", id="conclusions"),

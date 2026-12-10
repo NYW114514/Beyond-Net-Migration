@@ -66,10 +66,10 @@ Open <http://127.0.0.1:8050>. To use another port, run `app.py --port 8051`.
 **Background:** Migration redistributes people associated with reported income across counties. This project compares the direction of county-level people and AGI balances; it does not estimate changes in an entire county's income or causal economic impacts. Per-return averages and people per return are explanatory aggregate variables, not individual-level research outcomes.
 
 1. **Agreement:** How often do county people and AGI balances have the same direction? **2,534 of 3,087 counties (82.1%) agree; 545 (17.7%) oppose; 8 (0.3%) have a zero people balance.** Percentages are rounded independently.
-2. **Boundary:** How does divergence vary with the relative people balance, `abs(in_people - out_people) / (in_people + out_people)`? **Opposite-sign rates fall from 42.4% in the below-1% band to 0.7% in the at-least-20% band in the full sample.** This is a within-release descriptive association, not validated prediction or causation.
+2. **Boundary:** How does divergence vary with relative migration imbalance, `abs(in_people - out_people) / (in_people + out_people)`? **Opposite-sign rates fall from 42.4% in the below-1% band to 0.7% in the at-least-20% band in the full sample.** This is a within-release descriptive association, not validated prediction or causation.
 3. **Structure:** What distinguishes the 545 opposite-sign counties? **349 (64.0%) have matching people/return-count directions but an opposing, larger mean-AGI contribution; 188 (34.5%) have opposing people/return-count directions with AGI agreeing with return counts; 8 (1.5%) have equal return counts.** The three groups must not be given one universal explanation.
 
-| Relative people balance | Counties | Opposite signs | Within-band rate |
+| Relative migration imbalance | Counties | Opposite signs | Within-band rate |
 | --- | ---: | ---: | ---: |
 | Below 1% | 314 | 133 | 42.4% |
 | 1% to below 5% | 1,074 | 296 | 27.6% |
@@ -79,9 +79,10 @@ Open <http://127.0.0.1:8050>. To use another port, run `app.py --port 8051`.
 
 The ratio denominator is gross people covered by migration returns, not resident population. Each band includes its zero balances; diagnostics use only opposite-sign counties. Filtering can produce small groups or non-monotonic rates, so the app updates findings instead of reusing the national conclusion.
 
-The four quadrant examples are the counties with the largest combined return counts in their respective patterns: Maricopa, Los Angeles, Broward and Tarrant. This selection rule illustrates high-volume cases, not representative averages. Miami-Dade remains an **extreme exception**: it is the only opposite-sign county among the 152 with a relative people balance of at least 20%. Its detailed flows do not establish a national mechanism. Santa Clara provides an optional local comparison.
+The four quadrant examples are the counties with the largest combined return counts in their respective patterns: Maricopa, Los Angeles, Broward and Tarrant. This selection rule illustrates high-volume cases, not representative averages. Miami-Dade remains an **extreme exception**: it is the only opposite-sign county among the 152 with relative migration imbalance of at least 20%. Its incoming mean AGI per return is 64.4% higher than its outgoing mean. Its detailed flows do not establish a national mechanism. Santa Clara provides an optional local comparison.
 
 `RESEARCH_PLAN.txt` records the Chinese research rationale; `PRESENTATION_SCRIPT.txt` provides an English speaking script with Chinese operation cues. The dashboard contains the source, preparation steps, findings and limitations for a continuous browser-based presentation.
+The oral presentation explains indicator definitions and the two contribution meanings without deriving equations. The relative-imbalance formula and symmetric decomposition equations remain in collapsed calculation/methodology sections for optional questions.
 
 ## Data and interpretation
 

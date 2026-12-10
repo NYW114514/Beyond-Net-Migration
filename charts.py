@@ -121,7 +121,7 @@ def imbalance_bars(frame: pd.DataFrame) -> go.Figure:
         text=[f"{v:.1f}%" if n else "No counties" for v, n in zip(values, groups.counties)],
         textposition="outside", cliponaxis=False,
         customdata=groups[["band", "counties", "opposite_sign", "same_sign", "zero_balance"]].to_numpy(),
-        hovertemplate="<b>Relative people balance: %{customdata[0]}</b><br>Opposite signs: %{customdata[2]:,} / %{customdata[1]:,} counties (%{x:.1f}%)<br>Same signs: %{customdata[3]:,}<br>Zero balance: %{customdata[4]:,}<extra></extra>",
+        hovertemplate="<b>Relative migration imbalance: %{customdata[0]}</b><br>Opposite signs: %{customdata[2]:,} / %{customdata[1]:,} counties (%{x:.1f}%)<br>Same signs: %{customdata[3]:,}<br>Zero balance: %{customdata[4]:,}<extra></extra>",
     ))
     base(fig, 345, showlegend=False)
     fig.update_yaxes(autorange="reversed", showgrid=False, tickfont_size=12)

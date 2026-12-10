@@ -95,9 +95,9 @@ def county_profile(fips):
     if row.fips == "12086":
         tail = DATA.counties[DATA.counties.people_imbalance >= .20]
         case_context = [html.Strong("Extreme exception · Miami-Dade. "),
-            f"Its relative people balance is {row.people_imbalance:.1%}. It is the only opposite-sign county among the {len(tail):,} counties with a relative balance of at least 20% in the full national sample. ", *case_context]
+            f"Its relative migration imbalance is {row.people_imbalance:.1%}. It is the only opposite-sign county among the {len(tail):,} counties with an imbalance of at least 20% in the full national sample. Mean AGI per incoming return is {row.in_mean_agi / row.out_mean_agi - 1:.1%} higher than mean AGI per outgoing return. ", *case_context]
     if row.fips != "12086":
-        case_context += [f" Relative people balance: {row.people_imbalance:.1%}."]
+        case_context += [f" Relative migration imbalance: {row.people_imbalance:.1%}."]
     if row.count_component * row.mean_component < 0:
         dominant = "mean AGI" if abs(row.mean_component) > abs(row.count_component) else "tax-return count"
         smaller = "tax-return count" if dominant == "mean AGI" else "mean AGI"
@@ -259,7 +259,7 @@ def export_comparison(_, state, pattern, minimum):
 
 @server.get("/health")
 def health():
-    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows), "research_version": "national-v2"}
+    return {"app": "beyond-net-migration", "status": "ok", "eligible_counties": len(DATA.counties), "named_domestic_flows": len(DATA.flows), "research_version": "national-v2", "app_version": "2.0.1"}
 
 
 if __name__ == "__main__":
